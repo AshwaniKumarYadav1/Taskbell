@@ -10,7 +10,7 @@
     "dev": "node --watch server.js"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": "24.x"
   },
   "dependencies": {
     "mongodb": "^7.10.0"
