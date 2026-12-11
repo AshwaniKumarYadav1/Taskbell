@@ -12,9 +12,11 @@ if (existsSync(join(DIR, '.env'))) process.loadEnvFile(join(DIR, '.env'));
 
 /* ---------- Config ---------- */
 const PORT = Number(process.env.PORT) || 3000;
-const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const IS_VERCEL = !!process.env.VERCEL;
+const VERCEL_HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+const BASE_URL = (process.env.BASE_URL || (VERCEL_HOST ? `https://${VERCEL_HOST}` : `http://localhost:${PORT}`)).replace(/\/$/, '');
 const SECURE = BASE_URL.startsWith('https://');
-const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+const TRUST_PROXY = process.env.TRUST_PROXY === '1' || IS_VERCEL; // Vercel always sits behind its own proxy
 const MONGODB_URI = process.env.MONGODB_URI || '';
 const MONGODB_DB = process.env.MONGODB_DB || 'taskbell';
 const STRIPE_KEY = process.env.STRIPE_SECRET_KEY || '';
@@ -31,32 +33,51 @@ const ALARMS = [0, 5, 15, 60, 1440];
 const PRIORITIES = ['low', 'medium', 'high'];
 
 /* ---------- Database ---------- */
-if (!MONGODB_URI || MONGODB_URI.includes('<db_username>')) {
-  console.error('MONGODB_URI is missing or still contains <db_username>. Set it in the .env file in this folder.');
-  process.exit(1);
+// The connection opens on first use and is reused afterwards. If it fails, the next request tries again,
+// and visitors get a clear message instead of the whole server crashing.
+let client = null, Users, Sessions, Tasks, dbPromise = null;
+function dbConfigProblem() {
+  const where = IS_VERCEL ? 'Vercel: Project > Settings > Environment Variables, then redeploy' : 'the .env file in this folder';
+  if (!MONGODB_URI) return `MONGODB_URI is not set. Add it in ${where}.`;
+  if (MONGODB_URI.includes('<db_username>')) return `MONGODB_URI still contains <db_username>. Replace it with your Atlas database username in ${where}.`;
+  return null;
 }
-const client = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-try {
-  await client.connect();
-  await client.db('admin').command({ ping: 1 });
-} catch (err) {
-  console.error('Could not connect to MongoDB:', err.message);
-  console.error('Check the username and password in MONGODB_URI, and that this computer\'s IP address is allowed under Network Access in MongoDB Atlas.');
-  process.exit(1);
+function connectDb() {
+  dbPromise ??= (async () => {
+    const problem = dbConfigProblem();
+    if (problem) throw new Error(problem);
+    const c = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
+    try {
+      await c.connect();
+      await c.db('admin').command({ ping: 1 });
+    } catch (err) {
+      await c.close().catch(() => {});
+      throw new Error(`Could not connect to MongoDB (${err.message}). Check the username and password in MONGODB_URI, ` +
+        `and allow this server's IP address under Network Access in MongoDB Atlas${IS_VERCEL ? ' (for Vercel, allow 0.0.0.0/0)' : ''}.`);
+    }
+    client = c;
+    const db = c.db(MONGODB_DB);
+    Users = db.collection('users');
+    Sessions = db.collection('sessions');
+    Tasks = db.collection('tasks');
+    await Promise.all([
+      Users.createIndex({ email: 1 }, { unique: true }),
+      Users.createIndex({ feedToken: 1 }, { unique: true }),
+      Users.createIndex({ stripeCustomerId: 1 }, { sparse: true }),
+      Sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }), // MongoDB removes expired sessions itself
+      Sessions.createIndex({ userId: 1 }),
+      Tasks.createIndex({ userId: 1, done: 1 }),
+    ]);
+  })().catch(err => { dbPromise = null; throw err; });
+  return dbPromise;
 }
-const db = client.db(MONGODB_DB);
-const Users = db.collection('users');
-const Sessions = db.collection('sessions');
-const Tasks = db.collection('tasks');
 
-await Promise.all([
-  Users.createIndex({ email: 1 }, { unique: true }),
-  Users.createIndex({ feedToken: 1 }, { unique: true }),
-  Users.createIndex({ stripeCustomerId: 1 }, { sparse: true }),
-  Sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }), // MongoDB removes expired sessions itself
-  Sessions.createIndex({ userId: 1 }),
-  Tasks.createIndex({ userId: 1, done: 1 }),
-]);
+if (IS_VERCEL) {
+  connectDb().catch(err => console.error(err.message)); // warm up; requests retry if this fails
+} else {
+  try { await connectDb(); }
+  catch (err) { console.error(err.message); process.exit(1); }
+}
 
 /* ---------- Helpers ---------- */
 class HttpError extends Error {
@@ -447,14 +468,28 @@ const routes = [
   ['GET', `/feed/${ID}\\.ics`, feed, false],
 ].map(([method, path, handler, auth = true]) => ({ method, re: new RegExp(`^${path}$`), handler, auth }));
 
+// Each file is named in full so hosting bundlers (such as Vercel's) see it and ship it with the server.
+const HTML = 'text/html; charset=utf-8';
 const ASSETS = {
-  '/style.css': ['style.css', 'text/css; charset=utf-8'],
-  '/script.js': ['script.js', 'text/javascript; charset=utf-8'],
-  '/auth.js': ['auth.js', 'text/javascript; charset=utf-8'],
+  '/style.css': [join(DIR, 'style.css'), 'text/css; charset=utf-8'],
+  '/script.js': [join(DIR, 'script.js'), 'text/javascript; charset=utf-8'],
+  '/auth.js': [join(DIR, 'auth.js'), 'text/javascript; charset=utf-8'],
 };
-const PAGES = { '/': 'index.html', '/app': 'app.html', '/login': 'login.html', '/signup': 'signup.html' };
-const serveFile = (res, name, type) =>
-  send(res, 200, readFileSync(join(DIR, name)), { 'Content-Type': type, 'Cache-Control': 'no-cache' });
+const PAGES = {
+  '/': join(DIR, 'index.html'),
+  '/app': join(DIR, 'app.html'),
+  '/login': join(DIR, 'login.html'),
+  '/signup': join(DIR, 'signup.html'),
+};
+const serveFile = (res, file, type) =>
+  send(res, 200, readFileSync(file), { 'Content-Type': type, 'Cache-Control': 'no-cache' });
+function sendSetupError(res, err) {
+  const msg = String(err.message).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  send(res, 503, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskbell is unavailable</title><link rel="stylesheet" href="/style.css"></head><body><main class="app">
+<div class="empty"><h3>Taskbell can't reach its database</h3><p>${msg}</p><p><a href="/">Back to the home page</a></p></div>
+</main></body></html>`, { 'Content-Type': HTML, 'Cache-Control': 'no-store' });
+}
 
 async function handle(req, res) {
   let path = new URL(req.url, 'http://localhost').pathname;
@@ -464,7 +499,15 @@ async function handle(req, res) {
   const isRead = req.method === 'GET' || req.method === 'HEAD';
 
   if (isRead && PAGES[path]) {
-    const user = await currentUser(req);
+    // The home page never needs the database; the other pages only use it to check who is signed in.
+    let user = null;
+    if (path !== '/') {
+      try { await connectDb(); user = await currentUser(req); }
+      catch (err) {
+        console.error(err.message);
+        if (path === '/app') return sendSetupError(res, err);
+      }
+    }
     const search = new URL(req.url, 'http://localhost').searchParams;
     if (path === '/app' && !user) return send(res, 302, '', { Location: '/login' });
     if ((path === '/login' || path === '/signup') && user) {
@@ -473,7 +516,7 @@ async function handle(req, res) {
     if (path === '/login' && search.get('mode') === 'signup') { // old combined-page links
       return send(res, 302, '', { Location: '/signup' + (search.get('plan') === 'pro' ? '?plan=pro' : '') });
     }
-    return serveFile(res, PAGES[path], 'text/html; charset=utf-8');
+    return serveFile(res, PAGES[path], HTML);
   }
   if (isRead && ASSETS[path]) return serveFile(res, ...ASSETS[path]);
 
@@ -482,6 +525,12 @@ async function handle(req, res) {
   const hit = matches.find(x => x.r.method === req.method || (req.method === 'HEAD' && x.r.method === 'GET'));
   if (!hit) return json(res, 405, { error: 'Method not allowed.' });
   const { r, m } = hit;
+
+  try { await connectDb(); }
+  catch (err) {
+    console.error(err.message);
+    throw new HttpError(503, "Taskbell can't reach its database right now. " + err.message);
+  }
 
   let raw = Buffer.alloc(0), body = {};
   if (!isRead) {
@@ -513,7 +562,7 @@ const server = http.createServer(async (req, res) => {
 
 setInterval(() => hits.clear(), 3600 * 1000).unref();
 
-const shutdown = () => server.close(() => client.close().finally(() => process.exit(0)));
+const shutdown = () => server.close(() => Promise.resolve(client && client.close()).finally(() => process.exit(0)));
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
