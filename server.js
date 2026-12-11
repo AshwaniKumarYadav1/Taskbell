@@ -315,8 +315,20 @@ async function importTasks({ res, user, body }) {
   if (docs.length) await Tasks.insertMany(docs);
   json(res, 200, { imported: docs.length, skipped });
 }
+const EDITABLE = ['title', 'date', 'time', 'priority', 'alarm'];
 async function patchTask({ res, user, body, params: [id] }) {
   const set = {};
+  if (EDITABLE.some(k => k in body)) {
+    const current = await Tasks.findOne({ _id: id, userId: user._id });
+    if (!current) throw new HttpError(404, 'Task not found.');
+    const edited = cleanTask({ ...current, ...Object.fromEntries(EDITABLE.filter(k => k in body).map(k => [k, body[k]])) });
+    Object.assign(set, edited);
+    // A new due time or alarm means the alarm should be able to ring again.
+    if (edited.date !== current.date || edited.time !== current.time || edited.alarm !== current.alarm) {
+      set.fired = false;
+      set.snoozeUntil = null;
+    }
+  }
   if ('done' in body) set.done = !!body.done;
   if ('fired' in body) set.fired = !!body.fired;
   if ('snoozeUntil' in body) {

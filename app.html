@@ -2,104 +2,225 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taskbell – your tasks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your tasks – Taskbell</title>
+<meta name="theme-color" content="#0f766e">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f766e%22/%3E%3Cpath d=%22M10 14a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S10 20 10 14M14.5 25a1.8 1.8 0 0 0 3 0%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 </head>
 <body>
-<main>
-  <header class="top">
-    <a class="brand" href="index.html">Taskbell</a>
-    <div class="acct">
-      <span id="who" class="who"></span>
-      <span id="planBadge" class="badge"></span>
-      <button id="billing" hidden></button>
-      <button id="logout">Sign out</button>
+<svg width="0" height="0" class="sr-only" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+</svg>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="index.html"><span class="logo"><svg class="ic"><use href="#i-bell"/></svg></span>Taskbell</a>
+    <div class="appbar-right">
+      <button class="btn btn-primary btn-sm upgrade-btn" id="upgradeTop" type="button" hidden><svg class="ic"><use href="#i-spark"/></svg><span>Upgrade</span></button>
+      <details class="menu" id="userMenu">
+        <summary aria-label="Account menu"><span class="avatar" id="avatar">·</span></summary>
+        <div class="menu-panel">
+          <div class="menu-head">
+            <strong id="who">Loading…</strong>
+            <span id="planBadge" class="badge"></span>
+          </div>
+          <button class="menu-item" id="billing" type="button"><svg class="ic"><use href="#i-card"/></svg><span id="billingLabel">Billing</span></button>
+          <button class="menu-item" id="openFeed" type="button"><svg class="ic"><use href="#i-sync"/></svg>Calendar sync</button>
+          <button class="menu-item" id="notif" type="button"><svg class="ic"><use href="#i-bell"/></svg><span id="notifLabel">Turn on notifications</span></button>
+          <button class="menu-item" id="exportAll" type="button"><svg class="ic"><use href="#i-download"/></svg>Download all to calendar</button>
+          <hr>
+          <button class="menu-item" id="logout" type="button"><svg class="ic"><use href="#i-logout"/></svg>Sign out</button>
+          <button class="menu-item danger" id="deleteAccount" type="button"><svg class="ic"><use href="#i-trash"/></svg>Delete account</button>
+        </div>
+      </details>
     </div>
-  </header>
-
-  <p id="usage" class="sub"></p>
-  <p id="msg" class="msg" role="status" aria-live="polite" hidden></p>
-
-  <form id="form">
-    <label class="full">Task
-      <input id="title" required maxlength="120" placeholder="e.g. Call the supplier">
-    </label>
-    <label>Date <input id="date" type="date"></label>
-    <label>Time <input id="time" type="time"></label>
-    <label>Priority
-      <select id="priority">
-        <option value="low">Low</option>
-        <option value="medium" selected>Medium</option>
-        <option value="high">High</option>
-      </select>
-    </label>
-    <label>Alarm
-      <select id="alarm">
-        <option value="">No alarm</option>
-        <option value="0" selected>At due time</option>
-        <option value="5">5 minutes before</option>
-        <option value="15">15 minutes before</option>
-        <option value="60">1 hour before</option>
-        <option value="1440">1 day before</option>
-      </select>
-    </label>
-    <button class="primary full" type="submit" id="addBtn">Add task</button>
-  </form>
-
-  <div class="bar">
-    <div class="tabs" id="tabs" role="group" aria-label="Filter tasks">
-      <button data-f="all" aria-pressed="true">All</button>
-      <button data-f="today" aria-pressed="false">Today</button>
-      <button data-f="upcoming" aria-pressed="false">Upcoming</button>
-      <button data-f="done" aria-pressed="false">Done</button>
-    </div>
-    <button id="notif">Enable notifications</button>
-    <button id="exportAll">Add all to calendar</button>
   </div>
+</header>
 
-  <ul id="list"><li class="empty">Loading your tasks…</li></ul>
-
-  <section class="panel" id="feedPanel" hidden>
-    <h2>Calendar sync</h2>
-    <div id="feedPro" hidden>
-      <p>Subscribe to this link in Google Calendar, Apple Calendar or Outlook. Your open tasks with dates appear there and stay up to date. Keep the link private: anyone who has it can see your tasks.</p>
-      <div class="feedrow">
-        <input id="feedUrl" readonly aria-label="Calendar feed link">
-        <button id="copyFeed">Copy</button>
-        <button id="rotateFeed">New link</button>
-      </div>
-    </div>
-    <p id="feedFree" hidden>Upgrade to Pro to get a calendar feed link that keeps your phone's calendar in sync with your tasks.</p>
+<main class="app">
+  <section class="greeting">
+    <h1 id="greet">Hello</h1>
+    <p id="summary">Loading your tasks…</p>
   </section>
 
-  <p class="note">
-    Alarms inside this page only ring while it is open. To get alarms when the page is closed, use
-    <strong>Add to calendar</strong> (downloads a .ics file that iPhone, Android and Google Calendar import with the alarm included).
+  <div class="usage" id="usage" hidden>
+    <div class="usage-row">
+      <span id="usageText"></span>
+      <button class="link" id="usageUpgrade" type="button">Upgrade for unlimited tasks</button>
+    </div>
+    <div class="meter" id="meter"><span id="meterFill"></span></div>
+  </div>
+
+  <form id="form" class="composer" autocomplete="off">
+    <div class="composer-main">
+      <svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg>
+      <label for="title" class="sr-only">New task</label>
+      <input id="title" required maxlength="120" placeholder="Add a task, e.g. Call the supplier" enterkeyhint="done">
+      <button class="btn btn-primary" type="submit" id="addBtn">Add</button>
+    </div>
+    <div class="composer-opts">
+      <div class="chips" role="group" aria-label="Quick date">
+        <button type="button" class="chip-btn" data-quick="0" aria-pressed="false">Today</button>
+        <button type="button" class="chip-btn" data-quick="1" aria-pressed="false">Tomorrow</button>
+        <button type="button" class="chip-btn" data-quick="7" aria-pressed="false">Next week</button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <label class="opt" title="Date"><svg class="ic"><use href="#i-cal"/></svg><span class="sr-only">Date</span><input id="date" type="date"></label>
+      <label class="opt" title="Time"><svg class="ic"><use href="#i-clock"/></svg><span class="sr-only">Time</span><input id="time" type="time"></label>
+      <label class="opt" title="Priority"><svg class="ic"><use href="#i-flag"/></svg><span class="sr-only">Priority</span>
+        <select id="priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </label>
+      <label class="opt" title="Alarm"><svg class="ic"><use href="#i-bell"/></svg><span class="sr-only">Alarm</span>
+        <select id="alarm">
+          <option value="">No alarm</option>
+          <option value="0" selected>At due time</option>
+          <option value="5">5 min before</option>
+          <option value="15">15 min before</option>
+          <option value="60">1 hour before</option>
+          <option value="1440">1 day before</option>
+        </select>
+      </label>
+    </div>
+  </form>
+
+  <div class="toolbar">
+    <div class="tabs" id="tabs" role="group" aria-label="Show tasks">
+      <button class="tab" data-f="all" aria-pressed="true" type="button">All <span class="count" data-count="all">0</span></button>
+      <button class="tab" data-f="today" aria-pressed="false" type="button">Today <span class="count" data-count="today">0</span></button>
+      <button class="tab" data-f="upcoming" aria-pressed="false" type="button">Upcoming <span class="count" data-count="upcoming">0</span></button>
+      <button class="tab" data-f="done" aria-pressed="false" type="button">Done <span class="count" data-count="done">0</span></button>
+    </div>
+    <label class="search">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <span class="sr-only">Search tasks</span>
+      <input id="search" type="search" placeholder="Search tasks" enterkeyhint="search">
+    </label>
+  </div>
+
+  <div id="list" aria-busy="true">
+    <div class="tasks"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+  </div>
+
+  <p class="app-foot">
+    <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
+    <span>Alarms ring while Taskbell is open. For alarms when it's closed, use the download button on a task to add it to your phone's calendar. <span class="kbd-hint">Press <kbd>N</kbd> to add a task, <kbd>/</kbd> to search.</span></span>
   </p>
-  <p class="note"><button class="linkbtn" id="deleteAccount">Delete my account</button></p>
 </main>
 
-<div id="ring" role="alertdialog" aria-modal="true" aria-labelledby="ringTitle">
-  <div class="card">
+<div class="toasts" id="toasts"></div>
+
+<!-- Alarm -->
+<dialog id="ring" class="ring-dialog" aria-labelledby="ringTitle" aria-describedby="ringText">
+  <div class="dialog-body">
+    <div class="ring-bell"><svg class="ic"><use href="#i-bell"/></svg></div>
     <h2 id="ringTitle">Reminder</h2>
-    <p id="ringText"></p>
-    <div class="row">
-      <button id="snooze">Snooze 5 min</button>
-      <button id="dismiss" class="primary">Dismiss</button>
+    <p id="ringText" class="muted"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-lg" id="snooze" type="button">Snooze 5 min</button>
+      <button class="btn btn-primary btn-lg" id="dismiss" type="button">Dismiss</button>
     </div>
   </div>
-</div>
+</dialog>
 
+<!-- Edit task -->
+<dialog id="editDialog" aria-labelledby="editTitle">
+  <form class="dialog-body" id="editForm" autocomplete="off">
+    <div class="dialog-head">
+      <h2 id="editTitle">Edit task</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="form-grid">
+      <label class="field full">Task <input id="eTitle" required maxlength="120"></label>
+      <label class="field">Date <input id="eDate" type="date"></label>
+      <label class="field">Time <input id="eTime" type="time"></label>
+      <label class="field">Priority
+        <select id="ePriority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+      </label>
+      <label class="field">Alarm
+        <select id="eAlarm">
+          <option value="">No alarm</option><option value="0">At due time</option><option value="5">5 min before</option>
+          <option value="15">15 min before</option><option value="60">1 hour before</option><option value="1440">1 day before</option>
+        </select>
+      </label>
+    </div>
+    <div class="cal-actions" id="eCal">
+      <span>Add to your calendar</span>
+      <button class="btn btn-sm" type="button" id="eIcs"><svg class="ic"><use href="#i-download"/></svg>Download (.ics)</button>
+      <button class="btn btn-sm" type="button" id="eGcal"><svg class="ic"><use href="#i-external"/></svg>Google Calendar</button>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="eDelete"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+      <span class="spacer"></span>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" id="eSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Calendar sync -->
+<dialog id="feedDialog" aria-labelledby="feedTitle">
+  <div class="dialog-body">
+    <div class="dialog-head">
+      <h2 id="feedTitle">Calendar sync</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="feedPro" class="stack" hidden>
+      <p class="muted">Subscribe to this link in Google Calendar, Apple Calendar or Outlook. Your open tasks with dates appear there and stay up to date.</p>
+      <div class="feed-row">
+        <input id="feedUrl" class="input" readonly aria-label="Calendar feed link">
+        <button class="btn btn-primary" id="copyFeed" type="button">Copy link</button>
+      </div>
+      <p class="hint">Keep this link private: anyone who has it can see your tasks. <button class="link" id="rotateFeed" type="button">Make a new link</button></p>
+    </div>
+    <div id="feedFree" class="stack" hidden>
+      <div class="upsell">
+        <svg class="ic"><use href="#i-spark"/></svg>
+        <div><strong>A Pro feature</strong><p class="muted">Get a private calendar link that keeps your phone's calendar in sync with your tasks automatically.</p></div>
+      </div>
+      <div class="dialog-actions"><button class="btn btn-primary" id="feedUpgrade" type="button">Upgrade to Pro</button></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Delete account -->
 <dialog id="delDialog" aria-labelledby="delTitle">
-  <form id="delForm">
-    <h2 id="delTitle">Delete your account?</h2>
-    <p>This deletes all your tasks permanently and cancels any subscription. Enter your password to confirm.</p>
-    <label>Password <input id="delPassword" type="password" autocomplete="current-password" required></label>
-    <p id="delError" class="error" hidden></p>
-    <div class="row">
-      <button type="button" id="delCancel">Cancel</button>
-      <button type="submit" class="danger">Delete account</button>
+  <form class="dialog-body" id="delForm">
+    <div class="dialog-head">
+      <h2 id="delTitle">Delete your account?</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <p>This permanently deletes all your tasks and cancels any subscription. It can't be undone.</p>
+    <label class="field">Enter your password to confirm
+      <input id="delPassword" type="password" autocomplete="current-password" required>
+    </label>
+    <div id="delError" class="alert" role="alert" hidden></div>
+    <div class="dialog-actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-danger" type="submit" id="delSubmit">Delete account</button>
     </div>
   </form>
 </dialog>

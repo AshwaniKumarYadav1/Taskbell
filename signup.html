@@ -2,45 +2,66 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Create account – Taskbell</title>
+<meta name="theme-color" content="#0f766e">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f766e%22/%3E%3Cpath d=%22M10 14a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S10 20 10 14M14.5 25a1.8 1.8 0 0 0 3 0%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 </head>
-<body class="auth">
-<main>
-  <a class="brand" href="index.html">Taskbell</a>
+<body>
+<svg width="0" height="0" class="sr-only" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+</svg>
 
-  <div class="authcard">
-    <h1>Create your account</h1>
-    <p class="sub" id="lede">Free for up to 20 open tasks. No card needed.</p>
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <a class="brand" href="index.html"><span class="logo"><svg class="ic"><use href="#i-bell"/></svg></span>Taskbell</a>
+    <div>
+      <h2>The to-do list that rings when it's time.</h2>
+      <p>Free for up to 20 open tasks. No card needed, and you can upgrade whenever you like.</p>
+      <ul class="checklist">
+        <li><svg class="ic"><use href="#i-check"/></svg>Alarms, snooze and notifications</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Your tasks on every device</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Send tasks to your calendar</li>
+      </ul>
+    </div>
+    <small>© 2026 Taskbell</small>
+  </aside>
 
-    <form id="authForm" data-mode="signup" novalidate>
-      <label>Email
-        <input id="email" type="email" autocomplete="email" required maxlength="254" autofocus>
-      </label>
-      <label>Password
-        <span class="pwrow">
-          <input id="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" aria-describedby="pwHint">
-          <button type="button" class="showpw" data-for="password" aria-pressed="false">Show</button>
-        </span>
-        <span class="hint" id="pwHint">At least 8 characters.</span>
-      </label>
-      <label>Confirm password
-        <input id="confirm" type="password" autocomplete="new-password" required maxlength="200">
-      </label>
-      <p id="error" class="error" role="alert" hidden></p>
-      <button class="primary" type="submit" id="submit">Create account</button>
-    </form>
+  <main class="auth-main">
+    <div class="auth-card">
+      <a class="brand auth-mobile-brand" href="index.html"><span class="logo"><svg class="ic"><use href="#i-bell"/></svg></span>Taskbell</a>
+      <h1>Create your account</h1>
+      <p class="lede muted" id="lede">Free forever for up to 20 open tasks. No card needed.</p>
 
-    <ul class="perks" aria-label="Included free">
-      <li>Alarms, snooze and notifications</li>
-      <li>Your tasks on every device</li>
-      <li>Send tasks to your calendar</li>
-    </ul>
-  </div>
+      <form id="authForm" class="form-stack" data-mode="signup" novalidate>
+        <label class="field">Email
+          <input id="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" autofocus>
+        </label>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw">
+            <input id="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" placeholder="At least 8 characters" aria-describedby="strengthText">
+            <button type="button" class="pw-toggle" data-for="password" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+          <div class="strength">
+            <div class="strength-bar"><span id="strengthBar"></span></div>
+            <span class="hint" id="strengthText">Use 8 or more characters. Longer is stronger.</span>
+          </div>
+        </div>
+        <label class="field">Confirm password
+          <input id="confirm" type="password" autocomplete="new-password" required maxlength="200" placeholder="Type it again">
+        </label>
+        <div id="error" class="alert" role="alert" hidden><svg class="ic"><use href="#i-alert"/></svg><span id="errorText"></span></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" id="submit">Create account</button>
+      </form>
 
-  <p class="switch">Already have an account? <a id="otherLink" href="login.html">Sign in</a></p>
-</main>
+      <p class="auth-switch">Already have an account? <a id="otherLink" href="login.html">Sign in</a></p>
+    </div>
+  </main>
+</div>
 <script src="auth.js"></script>
 </body>
 </html>

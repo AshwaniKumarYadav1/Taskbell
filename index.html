@@ -2,70 +2,168 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Taskbell – to-do list with alarms</title>
-<meta name="description" content="A to-do list that rings when tasks are due and syncs with your calendar.">
+<meta name="description" content="A to-do list that rings when tasks are due, syncs across your devices and works with your calendar.">
+<meta name="theme-color" content="#0f766e">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f766e%22/%3E%3Cpath d=%22M10 14a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S10 20 10 14M14.5 25a1.8 1.8 0 0 0 3 0%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 </head>
-<body class="wide">
-<main>
-  <header class="top">
-    <a class="brand" href="index.html">Taskbell</a>
-    <nav class="acct">
-      <a class="btn" href="login.html">Sign in</a>
-      <a class="btn primary" href="signup.html">Get started</a>
+<body>
+<svg width="0" height="0" class="sr-only" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 18h6"/><rect x="17" y="8" width="5" height="12" rx="1"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-snooze" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="index.html"><span class="logo"><svg class="ic"><use href="#i-bell"/></svg></span>Taskbell</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
     </nav>
-  </header>
-
-  <section class="hero">
-    <h1>Your to-do list that rings when it's time.</h1>
-    <p class="sub">Add a task, pick when to be reminded, and Taskbell sounds an alarm. Your tasks follow you to every device, and they can sit in your phone's calendar too.</p>
-    <a class="btn primary big" href="signup.html">Start free</a>
-  </section>
-
-  <section class="features" aria-label="Features">
-    <div class="feature">
-      <h2>Alarms that actually ring</h2>
-      <p>Pick a reminder from the due time up to a day before. Snooze for five minutes or dismiss.</p>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="login.html">Sign in</a>
+      <a class="btn btn-primary" href="signup.html">Get started</a>
     </div>
-    <div class="feature">
-      <h2>On every device</h2>
-      <p>Sign in on your laptop or phone. Dismiss an alarm on one and it won't ring on the other.</p>
-    </div>
-    <div class="feature">
-      <h2>Works with your calendar</h2>
-      <p>Send any task to Google, Apple or Outlook calendar with its alarm, or subscribe to a live feed on Pro.</p>
-    </div>
-  </section>
+  </div>
+</header>
 
-  <section id="pricing" class="pricing" aria-labelledby="pricingTitle">
-    <h2 id="pricingTitle">Pricing</h2>
-    <div class="plans">
-      <div class="plan">
-        <h3>Free</h3>
-        <p class="price">$0</p>
-        <ul>
-          <li>Up to 20 open tasks</li>
-          <li>Alarms, snooze and notifications</li>
-          <li>Sync across devices</li>
-          <li>Export tasks to your calendar</li>
-        </ul>
-        <a class="btn" href="signup.html">Start free</a>
+<main>
+  <section class="container hero">
+    <div>
+      <span class="eyebrow"><svg class="ic"><use href="#i-bell"/></svg>The to-do list that rings</span>
+      <h1>Never miss a task <em>when it matters.</em></h1>
+      <p class="lede">Add a task, choose when to be reminded, and Taskbell sounds an alarm right on time. Your list follows you to every device and drops straight into your calendar.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="signup.html">Start free <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-lg" href="#pricing">See pricing</a>
       </div>
-      <div class="plan featured">
-        <h3>Pro</h3>
-        <p class="price">$4<span>/month</span></p>
-        <ul>
-          <li>Unlimited open tasks</li>
-          <li>Live calendar feed that stays in sync</li>
-          <li>Everything in Free</li>
-        </ul>
-        <a class="btn primary" href="signup.html?plan=pro">Go Pro</a>
+      <div class="hero-note">
+        <span><svg class="ic"><use href="#i-check"/></svg>Free forever plan</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>No card needed</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>Set up in seconds</span>
+      </div>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="mock-head"><strong>Good morning</strong><span class="badge pro">Pro</span></div>
+      <div class="mock-group">Today</div>
+      <div class="mock-task high"><span class="mock-check"></span><div><b>Call the supplier</b><small>Today · 10:30 AM · 15 min before</small></div></div>
+      <div class="mock-task med"><span class="mock-check"></span><div><b>Send the invoice</b><small>Today · 2:00 PM</small></div></div>
+      <div class="mock-task done"><span class="mock-check on"><svg class="ic"><use href="#i-check"/></svg></span><div><b>Book dentist</b><small>Completed</small></div></div>
+      <div class="mock-group">Tomorrow</div>
+      <div class="mock-task"><span class="mock-check"></span><div><b>Team standup notes</b><small>Tomorrow · 9:00 AM</small></div></div>
+      <div class="mock-alarm">
+        <span class="bell"><svg class="ic"><use href="#i-bell"/></svg></span>
+        <div><b>Call the supplier</b><small>Ringing now · Snooze or dismiss</small></div>
       </div>
     </div>
   </section>
 
-  <footer class="note">© Taskbell</footer>
+  <section class="section alt" id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>Everything a to-do list should do</h2>
+        <p>Simple enough to use in seconds, with the reminders you actually need.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="feature-ic"><svg class="ic"><use href="#i-bell"/></svg></div><h3>Alarms that ring</h3><p>Get an alarm at the due time, or 5 minutes, an hour or a day before. Desktop notifications too.</p></div>
+        <div class="card"><div class="feature-ic"><svg class="ic"><use href="#i-snooze"/></svg></div><h3>Snooze or dismiss</h3><p>Not ready yet? Snooze for five minutes. Done? Dismiss it and it won't ring again on any device.</p></div>
+        <div class="card"><div class="feature-ic"><svg class="ic"><use href="#i-devices"/></svg></div><h3>On every device</h3><p>Sign in on your laptop and phone. Your tasks stay in sync automatically.</p></div>
+        <div class="card"><div class="feature-ic"><svg class="ic"><use href="#i-cal"/></svg></div><h3>Works with your calendar</h3><p>Send any task to Google, Apple or Outlook calendar with its alarm included.</p></div>
+        <div class="card"><div class="feature-ic"><svg class="ic"><use href="#i-filter"/></svg></div><h3>Always organised</h3><p>Tasks are grouped into Overdue, Today, Tomorrow and Upcoming, with priorities and search.</p></div>
+        <div class="card"><div class="feature-ic"><svg class="ic"><use href="#i-lock"/></svg></div><h3>Private by default</h3><p>Your tasks belong to your account and only you can see them. Delete your data any time.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <div class="section-head"><h2>Up and running in a minute</h2></div>
+      <div class="grid-3">
+        <div class="card"><div class="step-num">1</div><h3>Create your account</h3><p>Just an email and a password. No card, no setup.</p></div>
+        <div class="card"><div class="step-num">2</div><h3>Add your tasks</h3><p>Type a task, tap Today or Tomorrow, and pick when to be reminded.</p></div>
+        <div class="card"><div class="step-num">3</div><h3>Hear the bell</h3><p>Taskbell rings when it's time. Snooze it, or tick it off and move on.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <h2>Simple pricing</h2>
+        <p>Start free. Upgrade when your list outgrows it.</p>
+      </div>
+      <div class="plans">
+        <div class="card plan">
+          <div><h3>Free</h3><p class="plan-desc">For personal lists.</p></div>
+          <p class="price">$0<span> forever</span></p>
+          <ul class="checklist">
+            <li><svg class="ic"><use href="#i-check"/></svg>Up to 20 open tasks</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Alarms, snooze and notifications</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Sync across devices</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Export tasks to your calendar</li>
+          </ul>
+          <a class="btn btn-block btn-lg" href="signup.html">Start free</a>
+        </div>
+        <div class="card plan featured">
+          <span class="plan-tag">Most popular</span>
+          <div><h3>Pro</h3><p class="plan-desc">For busy people with a lot on.</p></div>
+          <p class="price">$4<span> / month</span></p>
+          <ul class="checklist">
+            <li><svg class="ic"><use href="#i-check"/></svg>Unlimited open tasks</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Live calendar feed that stays in sync</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Everything in Free</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Cancel any time</li>
+          </ul>
+          <a class="btn btn-primary btn-block btn-lg" href="signup.html?plan=pro">Go Pro</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-head"><h2>Questions, answered</h2></div>
+      <div class="faq">
+        <details><summary>Do alarms ring when Taskbell is closed?</summary><p>In-app alarms ring while Taskbell is open in a browser tab. For alarms when it's closed, use "Add to calendar" on a task: your phone's calendar will then ring for it.</p></details>
+        <details><summary>Can I use it on my phone?</summary><p>Yes. Taskbell works in any modern mobile browser, and your tasks sync between all the devices you sign in on.</p></details>
+        <details><summary>What happens when I reach 20 tasks on Free?</summary><p>You can still complete, edit and delete tasks. To add more open tasks, complete a few or upgrade to Pro for unlimited tasks.</p></details>
+        <details><summary>How do I cancel Pro?</summary><p>Open the account menu and choose "Manage billing". You can cancel there at any time.</p></details>
+        <details><summary>Can I delete my account?</summary><p>Yes. Choose "Delete account" in the account menu. Your tasks and account are removed permanently.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="cta-band">
+      <h2>Get your day under control</h2>
+      <p>Join Taskbell for free and hear the bell before things slip.</p>
+      <a class="btn btn-lg" href="signup.html">Create your free account</a>
+    </div>
+  </section>
 </main>
+
+<footer class="site-footer">
+  <div class="container">
+    <a class="brand" href="index.html"><span class="logo"><svg class="ic"><use href="#i-bell"/></svg></span>Taskbell</a>
+    <nav aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+    <span>© 2026 Taskbell</span>
+  </div>
+</footer>
 </body>
 </html>
