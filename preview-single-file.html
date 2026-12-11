@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskbell – to-do list with alarms</title>
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#fff; --ink:#1b2433; --muted:#667085; --line:#dde2e9;
+  --accent:#0f7b6c; --accent-ink:#fff; --high:#d6453d; --med:#e3a21a; --low:#5b8def; --over:#d6453d;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12161d; --surface:#1b212b; --ink:#e8ecf2; --muted:#9aa4b5; --line:#2c3441; --accent:#2fb9a4; --accent-ink:#06201b;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 20px}
+form,.item,.bar{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+form{padding:14px;display:grid;gap:10px;grid-template-columns:1fr 1fr}
+form .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin:16px 0 12px}
+.tabs{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.tabs button{border-color:transparent;background:none;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{display:flex;gap:12px;padding:12px;border-left:4px solid var(--low);align-items:flex-start}
+.item.high{border-left-color:var(--high)} .item.medium{border-left-color:var(--med)}
+.item input[type=checkbox]{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--accent)}
+.body{flex:1;min-width:0}
+.title{font-weight:600;overflow-wrap:anywhere}
+.item.done .title{text-decoration:line-through;color:var(--muted)}
+.meta{font-size:.85rem;color:var(--muted)}
+.meta .over{color:var(--over);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.actions button{padding:4px 9px;font-size:.8rem}
+.empty{text-align:center;color:var(--muted);padding:32px 0}
+.note{font-size:.8rem;color:var(--muted);margin-top:16px}
+#ring{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+#ring.on{display:flex}
+#ring .card{background:var(--surface);border-radius:14px;padding:22px;max-width:360px;width:100%;text-align:center}
+#ring h2{margin:0 0 6px} #ring .row{display:flex;gap:8px;justify-content:center;margin-top:16px}
+@media (prefers-reduced-motion:no-preference){#ring.on .card{animation:pop .2s ease-out}}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+@media (max-width:480px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Taskbell</h1>
+  <p class="sub">Tasks with alarms that can also ring from your phone's calendar.</p>
+
+  <form id="form">
+    <label class="full">Task
+      <input id="title" required maxlength="120" placeholder="e.g. Call the supplier">
+    </label>
+    <label>Date <input id="date" type="date"></label>
+    <label>Time <input id="time" type="time"></label>
+    <label>Priority
+      <select id="priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+    </label>
+    <label>Alarm
+      <select id="alarm">
+        <option value="">No alarm</option>
+        <option value="0" selected>At due time</option>
+        <option value="5">5 minutes before</option>
+        <option value="15">15 minutes before</option>
+        <option value="60">1 hour before</option>
+        <option value="1440">1 day before</option>
+      </select>
+    </label>
+    <button class="primary full" type="submit">Add task</button>
+  </form>
+
+  <div class="bar">
+    <div class="tabs" id="tabs" role="group" aria-label="Filter tasks">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="today" aria-pressed="false">Today</button>
+      <button data-f="upcoming" aria-pressed="false">Upcoming</button>
+      <button data-f="done" aria-pressed="false">Done</button>
+    </div>
+    <button id="notif">Enable notifications</button>
+    <button id="exportAll">Add all to calendar</button>
+  </div>
+
+  <ul id="list"></ul>
+
+  <p class="note">
+    Alarms inside this page only ring while it is open. To get alarms when the page is closed, use
+    <strong>Add to calendar</strong> (downloads a .ics file that iPhone, Android and Google Calendar import with the alarm included).
+  </p>
+</main>
+
+<div id="ring" role="alertdialog" aria-modal="true" aria-labelledby="ringTitle">
+  <div class="card">
+    <h2 id="ringTitle">Reminder</h2>
+    <p id="ringText"></p>
+    <div class="row">
+      <button id="snooze">Snooze 5 min</button>
+      <button id="dismiss" class="primary">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'taskbell.v1';
+const $ = id => document.getElementById(id);
+let tasks = load();
+let filter = 'all';
+let ringing = null;
+let audioCtx = null, beepTimer = null;
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch(e){}
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+
+function dueDate(t){
+  if(!t.date) return null;
+  return new Date(t.date + 'T' + (t.time || '09:00'));
+}
+function alarmTime(t){
+  if(t.snoozeUntil) return new Date(t.snoozeUntil);
+  const d = dueDate(t);
+  if(!d || t.alarm === '' || t.alarm == null) return null;
+  return new Date(d.getTime() - Number(t.alarm) * 60000);
+}
+function fmtDue(t){
+  const d = dueDate(t);
+  if(!d) return 'No due date';
+  const opts = {weekday:'short', month:'short', day:'numeric'};
+  let s = d.toLocaleDateString(undefined, opts);
+  if(t.time) s += ', ' + d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  return s;
+}
+function todayStr(){
+  const n = new Date();
+  return n.getFullYear() + '-' + pad(n.getMonth()+1) + '-' + pad(n.getDate());
+}
+
+/* ---------- Rendering ---------- */
+function visible(){
+  const today = todayStr();
+  let list = tasks.filter(t => {
+    if(filter === 'done') return t.done;
+    if(t.done) return false;
+    if(filter === 'today') return t.date === today;
+    if(filter === 'upcoming') return t.date && t.date > today;
+    return true;
+  });
+  return list.sort((a,b) => {
+    const da = dueDate(a), db = dueDate(b);
+    if(da && db) return da - db;
+    if(da) return -1;
+    if(db) return 1;
+    return b.created - a.created;
+  });
+}
+function render(){
+  const list = visible();
+  const now = new Date();
+  $('list').innerHTML = list.length ? list.map(t => {
+    const d = dueDate(t);
+    const overdue = d && !t.done && d < now;
+    const alarmOn = t.alarm !== '' && t.alarm != null && t.date;
+    return `<li class="item ${esc(t.priority)} ${t.done ? 'done' : ''}" data-id="${t.id}">
+      <input type="checkbox" ${t.done ? 'checked' : ''} data-a="toggle" aria-label="Mark done">
+      <div class="body">
+        <div class="title">${esc(t.title)}</div>
+        <div class="meta">${overdue ? '<span class="over">Overdue</span> · ' : ''}${esc(fmtDue(t))}${alarmOn ? ' · Alarm set' : ''}</div>
+        <div class="actions">
+          ${t.date ? `<button data-a="ics">Add to calendar</button><button data-a="gcal">Google Calendar</button>` : ''}
+          <button data-a="del">Delete</button>
+        </div>
+      </div>
+    </li>`;
+  }).join('') : `<li class="empty">${filter === 'done' ? 'Nothing completed yet.' : 'No tasks here. Add one above.'}</li>`;
+}
+
+/* ---------- Actions ---------- */
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  unlockAudio();
+  const title = $('title').value.trim();
+  if(!title) return;
+  tasks.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    title, date: $('date').value, time: $('time').value,
+    priority: $('priority').value, alarm: $('alarm').value,
+    done: false, fired: false, snoozeUntil: null, created: Date.now()
+  });
+  save(); render();
+  $('title').value = ''; $('title').focus();
+});
+
+$('list').addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if(!el) return;
+  const id = el.closest('.item').dataset.id;
+  const t = tasks.find(x => x.id === id);
+  if(!t) return;
+  const a = el.dataset.a;
+  if(a === 'toggle'){ t.done = el.checked; }
+  if(a === 'del'){ tasks = tasks.filter(x => x.id !== id); }
+  if(a === 'ics'){ download('task.ics', buildICS([t])); return; }
+  if(a === 'gcal'){ window.open(googleLink(t), '_blank', 'noopener'); return; }
+  save(); render();
+});
+
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]');
+  if(!b) return;
+  filter = b.dataset.f;
+  [...$('tabs').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+
+/* ---------- Calendar export ---------- */
+function localStamp(d){
+  return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+}
+function icsText(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
+
+function buildICS(list){
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Taskbell//EN','CALSCALE:GREGORIAN'];
+  list.filter(t => t.date).forEach(t => {
+    const start = dueDate(t);
+    const end = new Date(start.getTime() + 30 * 60000);
+    lines.push('BEGIN:VEVENT', 'UID:' + t.id + '@taskbell', 'DTSTAMP:' + stamp);
+    if(t.time){
+      lines.push('DTSTART:' + localStamp(start), 'DTEND:' + localStamp(end));
+    } else {
+      const day = t.date.replace(/-/g,'');
+      const next = new Date(start.getTime() + 86400000);
+      lines.push('DTSTART;VALUE=DATE:' + day, 'DTEND;VALUE=DATE:' + localStamp(next).slice(0,8));
+    }
+    lines.push('SUMMARY:' + icsText(t.title), 'DESCRIPTION:' + icsText('Priority: ' + t.priority));
+    if(t.alarm !== '' && t.alarm != null){
+      const mins = Number(t.alarm);
+      lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + icsText(t.title),
+        'TRIGGER:' + (mins === 0 ? 'PT0S' : '-PT' + mins + 'M'), 'END:VALARM');
+    }
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+function googleLink(t){
+  const start = dueDate(t);
+  const end = new Date(start.getTime() + 30 * 60000);
+  const dates = t.time ? localStamp(start) + '/' + localStamp(end)
+                       : t.date.replace(/-/g,'') + '/' + localStamp(new Date(start.getTime() + 86400000)).slice(0,8);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t.title) + '&dates=' + dates;
+}
+function download(name, text){
+  const url = URL.createObjectURL(new Blob([text], {type:'text/calendar;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('exportAll').addEventListener('click', () => {
+  const list = tasks.filter(t => t.date && !t.done);
+  if(!list.length){ alert('Add a task with a date first.'); return; }
+  download('taskbell-tasks.ics', buildICS(list));
+});
+
+/* ---------- Alarms ---------- */
+function unlockAudio(){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+  } catch(e){}
+}
+document.addEventListener('pointerdown', unlockAudio, {once:true});
+
+function beep(){
+  if(!audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.value = 880;
+  g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.3, audioCtx.currentTime + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + 0.4);
+}
+function startRinging(t){
+  ringing = t;
+  $('ringText').textContent = t.title + ' (' + fmtDue(t) + ')';
+  $('ring').classList.add('on');
+  $('dismiss').focus();
+  beep(); clearInterval(beepTimer); beepTimer = setInterval(beep, 1200);
+  if(navigator.vibrate) navigator.vibrate([300,150,300]);
+  if('Notification' in window && Notification.permission === 'granted'){
+    try { new Notification('Reminder', {body: t.title}); } catch(e){}
+  }
+}
+function stopRinging(){
+  clearInterval(beepTimer); beepTimer = null;
+  $('ring').classList.remove('on');
+  ringing = null;
+  checkAlarms();
+}
+$('dismiss').addEventListener('click', () => {
+  if(ringing){ ringing.fired = true; ringing.snoozeUntil = null; save(); render(); }
+  stopRinging();
+});
+$('snooze').addEventListener('click', () => {
+  if(ringing){ ringing.snoozeUntil = Date.now() + 5 * 60000; ringing.fired = false; save(); render(); }
+  stopRinging();
+});
+
+function checkAlarms(){
+  if(ringing) return;
+  const now = Date.now();
+  for(const t of tasks){
+    if(t.done || t.fired) continue;
+    const at = alarmTime(t);
+    if(!at) continue;
+    const diff = now - at.getTime();
+    if(diff >= 0 && diff < 24 * 3600 * 1000){
+      startRinging(t);
+      return;
+    }
+  }
+}
+setInterval(() => { checkAlarms(); }, 10000);
+setInterval(render, 60000);
+
+$('notif').addEventListener('click', async () => {
+  if(!('Notification' in window)){ alert('This browser does not support notifications.'); return; }
+  const result = await Notification.requestPermission();
+  $('notif').textContent = result === 'granted' ? 'Notifications on' : 'Notifications blocked';
+});
+if('Notification' in window && Notification.permission === 'granted') $('notif').textContent = 'Notifications on';
+
+render();
+checkAlarms();
+</script>
+</body>
+</html>

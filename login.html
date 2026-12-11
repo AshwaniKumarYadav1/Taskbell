@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in – Taskbell</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="auth">
+<main>
+  <a class="brand" href="index.html">Taskbell</a>
+
+  <div class="authcard">
+    <h1>Sign in</h1>
+    <p class="sub">Welcome back. Your tasks are waiting.</p>
+
+    <form id="authForm" data-mode="login" novalidate>
+      <label>Email
+        <input id="email" type="email" autocomplete="email" required maxlength="254" autofocus>
+      </label>
+      <label>Password
+        <span class="pwrow">
+          <input id="password" type="password" autocomplete="current-password" required maxlength="200">
+          <button type="button" class="showpw" data-for="password" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button class="primary" type="submit" id="submit">Sign in</button>
+    </form>
+  </div>
+
+  <p class="switch">New to Taskbell? <a id="otherLink" href="signup.html">Create an account</a></p>
+</main>
+<script src="auth.js"></script>
+</body>
+</html>

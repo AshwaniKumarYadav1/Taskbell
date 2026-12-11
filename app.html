@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskbell – your tasks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <a class="brand" href="index.html">Taskbell</a>
+    <div class="acct">
+      <span id="who" class="who"></span>
+      <span id="planBadge" class="badge"></span>
+      <button id="billing" hidden></button>
+      <button id="logout">Sign out</button>
+    </div>
+  </header>
+
+  <p id="usage" class="sub"></p>
+  <p id="msg" class="msg" role="status" aria-live="polite" hidden></p>
+
+  <form id="form">
+    <label class="full">Task
+      <input id="title" required maxlength="120" placeholder="e.g. Call the supplier">
+    </label>
+    <label>Date <input id="date" type="date"></label>
+    <label>Time <input id="time" type="time"></label>
+    <label>Priority
+      <select id="priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+    </label>
+    <label>Alarm
+      <select id="alarm">
+        <option value="">No alarm</option>
+        <option value="0" selected>At due time</option>
+        <option value="5">5 minutes before</option>
+        <option value="15">15 minutes before</option>
+        <option value="60">1 hour before</option>
+        <option value="1440">1 day before</option>
+      </select>
+    </label>
+    <button class="primary full" type="submit" id="addBtn">Add task</button>
+  </form>
+
+  <div class="bar">
+    <div class="tabs" id="tabs" role="group" aria-label="Filter tasks">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="today" aria-pressed="false">Today</button>
+      <button data-f="upcoming" aria-pressed="false">Upcoming</button>
+      <button data-f="done" aria-pressed="false">Done</button>
+    </div>
+    <button id="notif">Enable notifications</button>
+    <button id="exportAll">Add all to calendar</button>
+  </div>
+
+  <ul id="list"><li class="empty">Loading your tasks…</li></ul>
+
+  <section class="panel" id="feedPanel" hidden>
+    <h2>Calendar sync</h2>
+    <div id="feedPro" hidden>
+      <p>Subscribe to this link in Google Calendar, Apple Calendar or Outlook. Your open tasks with dates appear there and stay up to date. Keep the link private: anyone who has it can see your tasks.</p>
+      <div class="feedrow">
+        <input id="feedUrl" readonly aria-label="Calendar feed link">
+        <button id="copyFeed">Copy</button>
+        <button id="rotateFeed">New link</button>
+      </div>
+    </div>
+    <p id="feedFree" hidden>Upgrade to Pro to get a calendar feed link that keeps your phone's calendar in sync with your tasks.</p>
+  </section>
+
+  <p class="note">
+    Alarms inside this page only ring while it is open. To get alarms when the page is closed, use
+    <strong>Add to calendar</strong> (downloads a .ics file that iPhone, Android and Google Calendar import with the alarm included).
+  </p>
+  <p class="note"><button class="linkbtn" id="deleteAccount">Delete my account</button></p>
+</main>
+
+<div id="ring" role="alertdialog" aria-modal="true" aria-labelledby="ringTitle">
+  <div class="card">
+    <h2 id="ringTitle">Reminder</h2>
+    <p id="ringText"></p>
+    <div class="row">
+      <button id="snooze">Snooze 5 min</button>
+      <button id="dismiss" class="primary">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="delDialog" aria-labelledby="delTitle">
+  <form id="delForm">
+    <h2 id="delTitle">Delete your account?</h2>
+    <p>This deletes all your tasks permanently and cancels any subscription. Enter your password to confirm.</p>
+    <label>Password <input id="delPassword" type="password" autocomplete="current-password" required></label>
+    <p id="delError" class="error" hidden></p>
+    <div class="row">
+      <button type="button" id="delCancel">Cancel</button>
+      <button type="submit" class="danger">Delete account</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account – Taskbell</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="auth">
+<main>
+  <a class="brand" href="index.html">Taskbell</a>
+
+  <div class="authcard">
+    <h1>Create your account</h1>
+    <p class="sub" id="lede">Free for up to 20 open tasks. No card needed.</p>
+
+    <form id="authForm" data-mode="signup" novalidate>
+      <label>Email
+        <input id="email" type="email" autocomplete="email" required maxlength="254" autofocus>
+      </label>
+      <label>Password
+        <span class="pwrow">
+          <input id="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" aria-describedby="pwHint">
+          <button type="button" class="showpw" data-for="password" aria-pressed="false">Show</button>
+        </span>
+        <span class="hint" id="pwHint">At least 8 characters.</span>
+      </label>
+      <label>Confirm password
+        <input id="confirm" type="password" autocomplete="new-password" required maxlength="200">
+      </label>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button class="primary" type="submit" id="submit">Create account</button>
+    </form>
+
+    <ul class="perks" aria-label="Included free">
+      <li>Alarms, snooze and notifications</li>
+      <li>Your tasks on every device</li>
+      <li>Send tasks to your calendar</li>
+    </ul>
+  </div>
+
+  <p class="switch">Already have an account? <a id="otherLink" href="login.html">Sign in</a></p>
+</main>
+<script src="auth.js"></script>
+</body>
+</html>
